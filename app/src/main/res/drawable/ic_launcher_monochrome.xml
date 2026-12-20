@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Document body with corner notch, text-line cutouts, and badge bite -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M36,30 H55 V39 Q55,41 57,41 H66 V51.74 A13,13 0 0,0 54.63,74 H36 Q34,74 34,72 V32 Q34,30 36,30 Z M40.6,42.1 H51.4 A1.4,1.4 0 0,1 51.4,44.9 H40.6 A1.4,1.4 0 0,1 40.6,42.1 Z M40.6,48.6 H57.4 A1.4,1.4 0 0,1 57.4,51.4 H40.6 A1.4,1.4 0 0,1 40.6,48.6 Z M40.6,55.1 H49.4 A1.4,1.4 0 0,1 49.4,57.9 H40.6 A1.4,1.4 0 0,1 40.6,55.1 Z" />
+    <!-- Folded top-right corner flap -->
+    <path
+        android:fillColor="#000000"
+        android:pathData="M57,30 L66,39 H57 Z" />
+    <!-- Viewer badge with hollow magnifier ring and handle cutout -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M52.5,64.5 A11,11 0 1,0 74.5,64.5 A11,11 0 1,0 52.5,64.5 Z M57.2,63.2 A5,5 0 1,0 67.2,63.2 A5,5 0 1,0 57.2,63.2 Z M59.2,63.2 A3,3 0 1,0 65.2,63.2 A3,3 0 1,0 59.2,63.2 Z M65.2,67.6 L66.6,66.2 L69.5,69.1 L68.1,70.5 Z" />
+</vector>

@@ -1,4 +1,41 @@
 <?xml version="1.0" encoding="utf-8"?>
-<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
-    <path android:fillColor="#FFFFFFFF" android:pathData="M31,18h31l15,15v57H31zM62,18v18h18M42,52h24M42,64h24M42,76h16" android:strokeColor="#FFFFFFFF" android:strokeWidth="4" android:strokeLineCap="round" android:strokeLineJoin="round" />
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- White document page with folded top-right corner -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M36,30 H56 L66,40 V72 Q66,74 64,74 H36 Q34,74 34,72 V32 Q34,30 36,30 Z" />
+    <!-- Folded corner flap -->
+    <path
+        android:fillColor="#C9D8FF"
+        android:pathData="M56,30 V38 Q56,40 58,40 H66 Z" />
+    <!-- Three horizontal text lines -->
+    <path
+        android:pathData="M40.5,43.5 H51.5 M40.5,50 H57.5 M40.5,56.5 H49.5"
+        android:strokeColor="#8EA9F0"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.8" />
+    <!-- Background-colored halo ring separating the viewer badge from the page -->
+    <path
+        android:fillColor="#1E4FD8"
+        android:pathData="M50.5,64.5 A13,13 0 1,0 76.5,64.5 A13,13 0 1,0 50.5,64.5 Z" />
+    <!-- Orange viewer accent badge -->
+    <path
+        android:fillColor="#FF9800"
+        android:pathData="M52.5,64.5 A11,11 0 1,0 74.5,64.5 A11,11 0 1,0 52.5,64.5 Z" />
+    <!-- White magnifier lens -->
+    <path
+        android:fillColor="#00000000"
+        android:pathData="M58.2,63.2 A4,4 0 1,0 66.2,63.2 A4,4 0 1,0 58.2,63.2 Z"
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="2.0" />
+    <!-- White magnifier handle -->
+    <path
+        android:pathData="M65.2,66.2 L68.4,69.4"
+        android:strokeColor="#FFFFFF"
+        android:strokeLineCap="round"
+        android:strokeWidth="2.2" />
 </vector>
