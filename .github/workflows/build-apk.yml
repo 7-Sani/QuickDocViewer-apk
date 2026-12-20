@@ -1,4 +1,4 @@
-name: Build QuickDocViewer APK
+name: Build QuickDocViewer
 
 on:
   push:
@@ -35,33 +35,79 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
           "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
-      - name: Build debug APK
+      - name: Decode release keystore
         shell: bash
-        run: gradle assembleDebug --stacktrace
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ]; then
+            echo "ERROR: KEYSTORE_BASE64 secret is missing." >&2
+            exit 1
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          echo "KEYSTORE_PATH=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
 
-      - name: Check APK size
+      - name: Test and build Debug APK, Release APK, and Release AAB
+        shell: bash
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: gradle testDebugUnitTest assembleDebug assembleRelease bundleRelease --stacktrace
+
+      - name: Verify artifact sizes
         shell: bash
         run: |
-          FOUND=0
-          while IFS= read -r APK; do
-            FOUND=1
-            SIZE_BYTES=$(stat -c%s "$APK")
-            SIZE_MB=$(awk "BEGIN { printf \"%.2f\", $SIZE_BYTES / 1024 / 1024 }")
-            echo "APK: $APK"
-            echo "Size: ${SIZE_MB} MB (${SIZE_BYTES} bytes)"
-            if [ "$SIZE_BYTES" -ge 20971520 ]; then
-              echo "ERROR: APK is 20 MB or larger: $APK" >&2
-              exit 1
-            fi
-          done < <(find app/build/outputs/apk/debug -name '*.apk' -type f | sort)
-          if [ "$FOUND" -eq 0 ]; then
-            echo "ERROR: No APK files found under app/build/outputs/apk/debug." >&2
+          set -e
+          RELEASE_APK=$(find app/build/outputs/apk/release -name '*.apk' -type f | sort | head -n 1)
+          DEBUG_APK=$(find app/build/outputs/apk/debug -name '*.apk' -type f | sort | head -n 1)
+          RELEASE_AAB=$(find app/build/outputs/bundle/release -name '*.aab' -type f | sort | head -n 1)
+
+          test -n "$RELEASE_APK" || { echo "ERROR: Release APK not found." >&2; exit 1; }
+          test -n "$DEBUG_APK" || { echo "ERROR: Debug APK not found." >&2; exit 1; }
+          test -n "$RELEASE_AAB" || { echo "ERROR: Release AAB not found." >&2; exit 1; }
+
+          REL_BYTES=$(stat -c%s "$RELEASE_APK")
+          DBG_BYTES=$(stat -c%s "$DEBUG_APK")
+          AAB_BYTES=$(stat -c%s "$RELEASE_AAB")
+
+          REL_MB=$(awk "BEGIN { printf \"%.2f\", $REL_BYTES / 1024 / 1024 }")
+          DBG_MB=$(awk "BEGIN { printf \"%.2f\", $DBG_BYTES / 1024 / 1024 }")
+          AAB_MB=$(awk "BEGIN { printf \"%.2f\", $AAB_BYTES / 1024 / 1024 }")
+
+          echo "Release APK: $RELEASE_APK -> ${REL_MB} MB (${REL_BYTES} bytes)"
+          echo "Debug APK:   $DEBUG_APK -> ${DBG_MB} MB (${DBG_BYTES} bytes)"
+          echo "Release AAB: $RELEASE_AAB -> ${AAB_MB} MB (${AAB_BYTES} bytes)"
+
+          echo "--- Largest entries in Release APK ---"
+          unzip -l "$RELEASE_APK" | sort -k1 -nr | head -n 15
+
+          if [ "$REL_BYTES" -ge 10485760 ]; then
+            echo "ERROR: Release APK is 10 MB or larger (${REL_MB} MB)!" >&2
+            exit 1
+          fi
+          if [ "$DBG_BYTES" -ge 20971520 ]; then
+            echo "ERROR: Debug APK is 20 MB or larger (${DBG_MB} MB)!" >&2
             exit 1
           fi
 
-      - name: Upload APK
+      - name: Upload Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: QuickDocViewer-APK
+          name: QuickDocViewer-release-APK
+          path: app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload Debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuickDocViewer-debug-APK
           path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload Release AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuickDocViewer-AAB
+          path: app/build/outputs/bundle/release/*.aab
           if-no-files-found: error

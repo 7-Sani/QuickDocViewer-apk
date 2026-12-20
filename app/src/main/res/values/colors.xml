@@ -1,6 +1,6 @@
 <resources>
-    <color name="paper_light">#F4F7FB</color>
-    <color name="accent_light">#1E4FD8</color>
-    <color name="paper_dark">#0B1220</color>
-    <color name="accent_dark">#3B82F6</color>
+    <color name="paper_light">#F2F2F7</color>
+    <color name="accent_light">#0A84FF</color>
+    <color name="paper_dark">#000000</color>
+    <color name="accent_dark">#0A84FF</color>
 </resources>

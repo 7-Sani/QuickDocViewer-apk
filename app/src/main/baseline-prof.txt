@@ -1,0 +1,15 @@
+HSPLcom/sani/docviewer/reader/QuickDocApp;-><init>()V
+HSPLcom/sani/docviewer/reader/QuickDocApp;->onCreate()V
+HSPLcom/sani/docviewer/reader/MainActivity;-><init>()V
+HSPLcom/sani/docviewer/reader/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/sani/docviewer/reader/data/RecentFilesStore;-><init>(Landroid/content/Context;)V
+HSPLcom/sani/docviewer/reader/data/RecentFilesStore;->list()Ljava/util/List;
+HSPLcom/sani/docviewer/reader/data/ThemePrefs;->isDarkMode(Landroid/content/Context;)Z
+HSPLcom/sani/docviewer/reader/data/ThemePrefs;->getMode(Landroid/content/Context;)Lcom/sani/docviewer/reader/data/ThemeMode;
+HSPLcom/sani/docviewer/reader/util/Formatters;->formatFileSize(JLjava/lang/String;)Ljava/lang/String;
+HSPLcom/sani/docviewer/reader/util/Formatters;->relativeTime(JJLjava/lang/String;Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+PLandroidx/compose/foundation/lazy/LazyListKt;->**(**)**
+PLandroidx/compose/foundation/lazy/LazyListState;->**(**)**
+PLandroidx/compose/runtime/ComposerImpl;->**(**)**
+PLcom/sani/docviewer/reader/ui/home/HomeScreenKt;->**(**)**
+PLcom/sani/docviewer/reader/ui/components/AppleComponentsKt;->**(**)**
