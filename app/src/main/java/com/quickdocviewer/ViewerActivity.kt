@@ -3,7 +3,6 @@ package com.quickdocviewer
 import android.app.Activity
 import android.content.ClipData
 import android.content.Intent
-import android.content.res.Configuration
 import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
@@ -26,6 +25,7 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
+import com.quickdocviewer.data.ThemePrefs
 import com.quickdocviewer.parser.DocumentParserException
 import com.quickdocviewer.parser.DocumentType
 import com.quickdocviewer.parser.ParsedDocument
@@ -53,6 +53,7 @@ import com.quickdocviewer.ui.applySystemBarInsets
 import com.quickdocviewer.ui.dp
 import com.quickdocviewer.ui.roundedBackground
 import com.quickdocviewer.ui.setReadableText
+import com.quickdocviewer.ui.setSystemBarAppearance
 import com.quickdocviewer.util.Html
 import java.util.concurrent.Executors
 
@@ -96,7 +97,8 @@ class ViewerActivity : Activity() {
         type = intent.getStringExtra(EXTRA_TYPE)
             ?.let { runCatching { DocumentType.valueOf(it) }.getOrNull() }
             ?: DocumentType.UNKNOWN
-        darkMode = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK == Configuration.UI_MODE_NIGHT_YES
+        darkMode = ThemePrefs.isDarkMode(this)
+        setSystemBarAppearance(lightStatusBar = !darkMode, lightNavigationBar = !darkMode)
         setContentView(buildViewer())
         loadDocument()
     }

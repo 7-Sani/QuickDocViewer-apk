@@ -15,18 +15,38 @@ class RecentFilesStore(context: Context) {
         } else {
             raw.lineSequence().mapNotNull(::decodeLegacy).toList()
         }
-        return parsed.sortedByDescending { it.openedAt }
+        return sortFiles(parsed)
     }
 
     fun add(file: RecentFile) {
-        val updated = list().filterNot { it.uri == file.uri }.toMutableList()
-        updated.add(0, file)
-        save(updated.take(MAX_ITEMS))
+        val current = list()
+        val existing = current.firstOrNull { it.uri == file.uri }
+        val merged = file.copy(starred = existing?.starred ?: file.starred)
+        val updated = current.filterNot { it.uri == file.uri }.toMutableList()
+        updated.add(0, merged)
+        save(sortFiles(updated).take(MAX_ITEMS))
+    }
+
+    fun toggleStar(uri: String): Boolean {
+        var newState = false
+        val updated = list().map { item ->
+            if (item.uri == uri) {
+                newState = !item.starred
+                item.copy(starred = newState)
+            } else {
+                item
+            }
+        }
+        save(sortFiles(updated))
+        return newState
     }
 
     fun remove(uri: String) {
-        val updated = list().filterNot { it.uri == uri }
-        save(updated)
+        save(list().filterNot { it.uri == uri })
+    }
+
+    fun clear() {
+        preferences.edit().remove(KEY).apply()
     }
 
     private fun save(files: List<RecentFile>) {
@@ -39,6 +59,7 @@ class RecentFilesStore(context: Context) {
                     .put("type", file.type)
                     .put("sizeBytes", file.sizeBytes)
                     .put("openedAt", file.openedAt)
+                    .put("starred", file.starred)
             )
         }
         preferences.edit().putString(KEY, array.toString()).apply()
@@ -58,7 +79,8 @@ class RecentFilesStore(context: Context) {
                             name = obj.optString("name", "Document"),
                             type = obj.optString("type", "txt"),
                             sizeBytes = obj.optLong("sizeBytes", 0L),
-                            openedAt = obj.optLong("openedAt", 0L)
+                            openedAt = obj.optLong("openedAt", 0L),
+                            starred = obj.optBoolean("starred", false)
                         )
                     )
                 }
@@ -77,14 +99,28 @@ class RecentFilesStore(context: Context) {
                 name = parts[1],
                 type = parts[2],
                 sizeBytes = parts[3].toLongOrNull() ?: 0L,
-                openedAt = parts[4].toLongOrNull() ?: 0L
+                openedAt = parts[4].toLongOrNull() ?: 0L,
+                starred = false
             )
         }
     }
 
-    private companion object {
-        const val KEY = "files"
-        const val MAX_ITEMS = 20
-        const val LEGACY_DELIMITER = "\u001F"
+    companion object {
+        private const val KEY = "files"
+        private const val MAX_ITEMS = 20
+        private const val LEGACY_DELIMITER = "\u001F"
+
+        internal fun sortFiles(files: List<RecentFile>): List<RecentFile> {
+            return files.sortedWith(
+                compareByDescending<RecentFile> { it.starred }
+                    .thenByDescending { it.openedAt }
+            )
+        }
+
+        internal fun filterByName(files: List<RecentFile>, query: String): List<RecentFile> {
+            val trimmed = query.trim()
+            if (trimmed.isEmpty()) return files
+            return files.filter { it.name.contains(trimmed, ignoreCase = true) }
+        }
     }
 }

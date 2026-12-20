@@ -5,5 +5,6 @@ data class RecentFile(
     val name: String,
     val type: String,
     val sizeBytes: Long,
-    val openedAt: Long
+    val openedAt: Long,
+    val starred: Boolean = false
 )
