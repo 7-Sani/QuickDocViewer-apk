@@ -1,0 +1,67 @@
+name: Build QuickDocViewer APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Show repo files
+        shell: bash
+        run: ls -la
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle 8.7
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Accept Android SDK licenses and install SDK components
+        shell: bash
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Build debug APK
+        shell: bash
+        run: gradle assembleDebug --stacktrace
+
+      - name: Check APK size
+        shell: bash
+        run: |
+          FOUND=0
+          while IFS= read -r APK; do
+            FOUND=1
+            SIZE_BYTES=$(stat -c%s "$APK")
+            SIZE_MB=$(awk "BEGIN { printf \"%.2f\", $SIZE_BYTES / 1024 / 1024 }")
+            echo "APK: $APK"
+            echo "Size: ${SIZE_MB} MB (${SIZE_BYTES} bytes)"
+            if [ "$SIZE_BYTES" -ge 20971520 ]; then
+              echo "ERROR: APK is 20 MB or larger: $APK" >&2
+              exit 1
+            fi
+          done < <(find app/build/outputs/apk/debug -name '*.apk' -type f | sort)
+          if [ "$FOUND" -eq 0 ]; then
+            echo "ERROR: No APK files found under app/build/outputs/apk/debug." >&2
+            exit 1
+          fi
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: QuickDocViewer-APK
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error

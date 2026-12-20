@@ -1,0 +1,5 @@
+QuickDocViewer sample text
+
+This is a small offline text file for testing.
+
+The viewer should open it without an internet connection and keep the contents on the device.
